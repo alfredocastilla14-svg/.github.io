@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CONTPAQi Vende® | Desde $690 MXN/año y opción de timbrado ilimitado</title>
-  <meta name="description" content="Factura CFDI 4.0 en la nube con CONTPAQi Vende®. Elige Light por $690 MXN/año con 50 timbres o Inicial por $1,890 MXN/año con timbrado ilimitado. Precios más IVA.">
-  <meta name="robots" content="index, follow">
+  <title>Facturación electrónica CFDI 4.0 | CONTPAQi Vende®</title>
+  <meta name="description" content="Emite facturas electrónicas en la nube con CONTPAQi Vende®. Compara Light, Inicial y Equipos. Prueba gratis por 20 días con 15 timbres incluidos.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta property="og:title" content="CONTPAQi Vende® | Desde $690 MXN/año y opción de timbrado ilimitado">
-  <meta property="og:description" content="Factura CFDI 4.0 en la nube con CONTPAQi Vende®. Elige Light por $690 MXN/año con 50 timbres o Inicial por $1,890 MXN/año con timbrado ilimitado. Precios más IVA.">
+  <meta property="og:title" content="Facturación electrónica CFDI 4.0 | CONTPAQi Vende®">
+  <meta property="og:description" content="Emite facturas electrónicas en la nube con CONTPAQi Vende®. Compara Light, Inicial y Equipos. Prueba gratis por 20 días con 15 timbres incluidos.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_MX">
-  <meta property="og:site_name" content="CONTPAQi">
+  <meta property="og:site_name" content="CONTPAQi Vende®">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#317057">
-  <meta name="twitter:title" content="CONTPAQi Vende® | Desde $690 MXN/año y opción de timbrado ilimitado">
-  <meta name="twitter:description" content="Factura CFDI 4.0 en la nube con CONTPAQi Vende®. Elige Light por $690 MXN/año con 50 timbres o Inicial por $1,890 MXN/año con timbrado ilimitado. Precios más IVA.">
+  <meta name="twitter:title" content="Facturación electrónica CFDI 4.0 | CONTPAQi Vende®">
+  <meta name="twitter:description" content="Emite facturas electrónicas en la nube con CONTPAQi Vende®. Compara Light, Inicial y Equipos. Prueba gratis por 20 días con 15 timbres incluidos.">
   <!-- URL PUBLICACION: ajustar canonical y JSON-LD si la ruta final no es https://www.cfdi.com.mx/ -->
   <link rel="canonical" href="https://www.cfdi.com.mx/">
   <meta property="og:url" content="https://www.cfdi.com.mx/">
@@ -230,44 +230,49 @@
     .hero__checks li { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
     .hero__checks .icon { font-size: 20px; color: var(--check); }
 
+    /* Selector de planes del hero: compacto, imagen compartida y transición sin saltos. */
     .mock {
-      width: 100%; max-width: 450px; min-width: 0; margin: 0 auto;
-      padding: 12px 14px 6px; background: #fff;
+      width: 100%; max-width: 510px; min-width: 0; margin: 0 auto;
+      padding: clamp(12px, 2vw, 16px); background: #fff;
       border: 1px solid var(--blue-100); border-radius: calc(var(--radius) * 2);
-      box-shadow: 0 24px 48px -16px rgba(var(--secondary-glow), .32);
+      box-shadow: 0 24px 48px -20px rgba(var(--secondary-glow), .28);
+      container-type: inline-size;
     }
-    .mock__navigation, .mock__dots { display: flex; align-items: center; justify-content: center; }
-    .mock__navigation { margin-top: 4px; }
-    .mock__arrow {
-      display: grid; place-items: center; width: 44px; height: 44px;
-      border-radius: 50%;
-      color: var(--primary); font-size: 24px; line-height: 1;
+    .mock__navigation { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .mock__navigation[hidden] { display: none; }
+    .mock__tabs { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; padding: 3px; background: var(--blue-50); border-radius: var(--radius-pill); }
+    .mock__tab { min-height: 44px; border-radius: var(--radius-pill); font-weight: 700; color: var(--primary); transition: background-color .25s, color .25s, box-shadow .25s; }
+    .mock__tab[aria-selected="true"] { color: #fff; background: var(--primary); box-shadow: 0 3px 8px rgba(var(--secondary-glow),.18); }
+    .mock__tab[aria-selected="false"]:hover { background: var(--blue-100); }
+    .mock__tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .mock__image { height: clamp(100px, 27vw, 140px); padding: 6px 10px 0; background: linear-gradient(135deg, var(--blue-50), var(--blue-100)); border-radius: var(--radius); overflow: hidden; }
+    .mock__img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+    .mock__slides { display: grid; gap: 12px; }
+    .mock__details { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.1fr) max-content; align-items: center; gap: 3px 10px; height: 100%; padding: 9px 2px 0; }
+    .mock__subtitle { grid-column: 1 / -1; color: var(--primary); font-size: var(--fs-sm); font-weight: 700; line-height: 1.3; }
+    .mock__title { color: var(--title); font-size: var(--fs-lg); line-height: 1.2; margin: 0; }
+    .mock__price { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; color: var(--body); font-size: var(--fs-sm); }
+    .mock__price .price-offer__current { flex-direction: column; align-items: flex-start; }
+    .mock__price .price-offer__current strong { font-size: var(--fs-xl); line-height: 1.05; }
+    .mock__price .price-offer__current > span { font-size: 12px; }
+    .mock__price .price-offer__previous, .mock__price .price-offer__term { font-size: 12px; line-height: 1.3; }
+    .mock__price--regular .price-offer__current strong { color: var(--title); }
+    .mock__action { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; }
+    .mock__action .btn { width: 100%; min-height: 44px; padding: 9px 14px; font-size: var(--fs-sm); letter-spacing: 0; }
+    .mock__plan-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; color: var(--primary); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+    .mock__plan-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    /* Progressive enhancement: sin JS, ambas ofertas siguen disponibles. */
+    .mock.is-enhanced .mock__slides { gap: 0; overflow: hidden; padding: 3px; margin: -3px; touch-action: pan-y; }
+    .mock.is-enhanced .mock__slide { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transform: translateX(10px); pointer-events: none; transition: opacity .4s ease, transform .4s ease, visibility 0s .4s; }
+    .mock.is-enhanced .mock__slide.is-active { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .4s ease, transform .4s ease, visibility 0s; }
+    /* En tarjetas estrechas, nombre arriba y precio junto a la compra. */
+    @container (max-width: 350px) {
+      .mock__details { grid-template-columns: minmax(0,1fr) max-content; }
+      .mock__title { grid-column: 1 / -1; }
     }
-    .mock__arrow:hover { background: var(--primary); color: #fff; }
-    .mock__arrow:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-    .mock__slides { display: grid; gap: 24px; }
-    .mock__image {
-      height: clamp(96px, 27vw, 142px); padding: 8px 14px;
-      background: linear-gradient(120deg, var(--blue-100), var(--blue-50));
-      border-radius: var(--radius); overflow: hidden;
+    @media (prefers-reduced-motion: reduce) {
+      .mock.is-enhanced .mock__slide, .mock.is-enhanced .mock__slide.is-active, .mock__tab { transition: none; transform: none; }
     }
-    .mock__img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
-    .mock__slide--inicial .mock__image { background: linear-gradient(120deg, var(--primary), var(--primary-hover)); }
-    .mock__slide--inicial .mock__img { object-position: right center; }
-    .mock__details { padding: 8px 2px 0; }
-    .mock__title { margin: 0 0 4px; color: var(--title); font-size: var(--fs-lg); line-height: 1.2; }
-    .mock__subtitle { color: var(--primary); font-size: var(--fs-sm); font-weight: 700; }
-    .mock__action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 6px; }
-    .mock__action .btn { width: auto; padding-inline: 16px; font-size: var(--fs-sm); }
-    .mock__price { color: var(--body); font-size: var(--fs-sm); }
-    .mock__price strong { color: var(--title); }
-    .mock__timbres::before { content: " · "; }
-    @media (max-width: 380px) {
-      .mock__timbres { display: block; }
-      .mock__timbres::before { content: none; }
-    }
-    .mock__dots .carousel__dot::after { background: var(--primary); }
-    .mock [hidden] { display: none; }
     @media (min-width: 640px) {
       .hero__cta { flex-direction: row; }
       .hero__checks { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
@@ -391,6 +396,17 @@
     .plan__price { margin-bottom: 14px; }
     .plan__price strong { font-family: var(--font-body); font-size: var(--fs-price); font-weight: 800; color: var(--slate-900); }
     .plan__price span { font-weight: 500; color: var(--slate-500); }
+    /* Precio promocional reutilizable: Light (hero, planes y migración). */
+    .price-offer { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .price-offer__previous { font-size: var(--fs-sm); color: var(--slate-500); font-weight: 500; }
+    .price-offer__previous s { text-decoration-thickness: 1px; }
+    .price-offer__current { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; line-height: 1.2; }
+    .price-offer__current strong { font-size: var(--fs-price); font-weight: 800; color: var(--primary); }
+    .price-offer__current > span { font-size: var(--fs-sm); color: var(--slate-600); }
+    .price-offer .price-offer__term { font-size: var(--fs-sm); font-weight: 700; color: var(--primary); line-height: 1.4; }
+    .plan .price-offer__current strong, .migration__card .price-offer__current strong { color: var(--primary); }
+    .migration__card > .btn { margin-top: 18px; width: 100%; }
+
     .plan__list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; flex: 1; }
     .plan__list li { display: flex; align-items: flex-start; gap: 12px; color: var(--body); line-height: 1.4; }
     .plan__list .icon { font-size: 16px; margin-top: 3px; color: var(--check); }
@@ -543,12 +559,10 @@
       border-radius: 50%; background: var(--blue-50); color: var(--primary); font-weight: 800;
     }
     .steps__cta { display: flex; justify-content: center; }
-    .steps__notice {
-      max-width: 1000px; margin: 28px auto 0; padding: 10px clamp(12px, 3vw, 24px);
-      border-inline: 2px dashed #0066B9; text-align: center;
-      color: #545454; font-size: 16px; font-weight: normal;
-    }
-    .steps__notice-title { margin-bottom: 1.5em; font: inherit; }
+    .steps__notice { max-width: 1000px; margin: 28px auto 0; }
+    .tp-notice-link { margin-top: 14px; text-align: center; }
+    .tp-notice-link a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 20px; border: 1px solid #d6e5df; border-radius: var(--radius-pill); color: var(--primary); background: var(--blue-50); font-size: var(--fs-sm); font-weight: 700; transition: background-color .2s; }
+    .tp-notice-link a:hover { background: var(--blue-100); }
     @media (min-width: 768px) { .steps__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
     /* V3.5 · secciones con contenido más angosto (~15% menos que el hero) */
@@ -653,11 +667,7 @@
     .header .btn-custom-pill { padding: 11px 26px; font-size: 15px; }
     .mobile-menu .btn-custom-pill { padding: 15px 28px; }
 
-    /* Latido suave del halo en el CTA del hero (se desactiva con prefers-reduced-motion) */
-    @keyframes cta-halo { 0%, 100% { box-shadow: 0 10px 24px -6px rgba(0,118,73,.55), 0 0 0 0 rgba(0,118,73,.35), inset 0 1px 0 rgba(255,255,255,.22); } 50% { box-shadow: 0 10px 24px -6px rgba(0,118,73,.55), 0 0 0 12px rgba(0,118,73,0), inset 0 1px 0 rgba(255,255,255,.22); } }
-    .hero__cta .btn-custom-pill { animation: cta-halo 2.8s ease-in-out infinite; }
-    .hero__cta .btn-custom-pill:hover, .hero__cta .btn-custom-pill:focus-visible { animation: none; }
-    @media (prefers-reduced-motion: reduce) { .hero__cta .btn-custom-pill { animation: none; } .btn-custom-pill, .btn-custom-pill .icon { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .btn-custom-pill, .btn-custom-pill .icon { transition: none; } }
 
     /* ---- V3.7 · VARIANTES DE CONTEXTO de .c-desc-main (mayor especificidad que la clase base) ---- */
     .hero__lead.c-desc-main { margin: 0 0 32px; }
@@ -718,9 +728,19 @@
       ]
     },
     {
+      "@type": "WebSite",
+      "@id": "https://www.cfdi.com.mx/#website",
+      "url": "https://www.cfdi.com.mx/",
+      "name": "CONTPAQi Vende®",
+      "inLanguage": "es-MX",
+      "publisher": {
+        "@id": "https://www.contpaqi.com/#organization"
+      }
+    },
+    {
       "@type": "WebPage",
       "@id": "https://www.cfdi.com.mx/#vende-page",
-      "name": "CONTPAQi Vende® | Desde $690 MXN/año y opción de timbrado ilimitado",
+      "name": "Facturación electrónica CFDI 4.0 | CONTPAQi Vende®",
       "inLanguage": "es-MX",
       "publisher": {
         "@id": "https://www.contpaqi.com/#organization"
@@ -734,6 +754,10 @@
       "url": "https://www.cfdi.com.mx/",
       "mainEntity": {
         "@id": "https://www.cfdi.com.mx/#vende"
+      },
+      "description": "Emite facturas electrónicas en la nube con CONTPAQi Vende®. Compara Light, Inicial y Equipos. Prueba gratis por 20 días con 15 timbres incluidos.",
+      "isPartOf": {
+        "@id": "https://www.cfdi.com.mx/#website"
       }
     },
     {
@@ -748,7 +772,7 @@
       "operatingSystem": "Navegador web con conexión a internet",
       "softwareRequirements": "Navegador web con conexión a internet",
       "inLanguage": "es-MX",
-      "description": "Software de facturación electrónica CFDI 4.0 en la nube, sin instalación. Light incluye 50 timbres por $690 MXN al año. Inicial incluye timbrado ilimitado y control de cobranza por $1,890 MXN al año. Equipos incluye timbrado ilimitado y varios RFC con 2 usuarios por $2,790 MXN al año. Precios más IVA.",
+      "description": "Software de facturación electrónica CFDI 4.0 en la nube, sin instalación. Light incluye 50 timbres por $499 MXN al año por tiempo limitado. Inicial incluye timbrado ilimitado y control de cobranza por $1,890 MXN al año. Equipos incluye timbrado ilimitado y varios RFC con 2 usuarios por $2,790 MXN al año. Precios más IVA.",
       "featureList": [
         "100% en la nube, sin instalación",
         "Light: 50 timbres por licencia anual",
@@ -770,13 +794,13 @@
         {
           "@type": "Offer",
           "name": "CONTPAQi Vende® - edición Light (licencia anual)",
-          "price": "690.00",
+          "price": "499.00",
           "priceCurrency": "MXN",
-          "url": "https://www.cfdi.com.mx/#plan-light",
+          "url": "https://servicios.contpaqi.com/App/OnLineSell/SaleDirect.aspx",
           "seller": {
             "@id": "https://www.contpaqi.com/#organization"
           },
-          "description": "Licencia anual con 50 timbres. Precio más IVA."
+          "description": "Licencia anual con 50 timbres. Precio promocional por tiempo limitado, más IVA."
         },
         {
           "@type": "Offer",
@@ -815,7 +839,7 @@
           "name": "¿Cuánto cuesta CONTPAQi Vende® y qué incluye cada edición?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Light cuesta $690 MXN al año e incluye 50 timbres. Inicial cuesta $1,890 MXN al año e incluye timbrado ilimitado, herramientas de cobranza y CONTPAQi® Mi Factura. Equipos cuesta $2,790 MXN al año e incluye timbrado ilimitado y la administración de varios RFC. Todos los precios son más IVA."
+            "text": "Light cuesta $499 MXN al año por tiempo limitado e incluye 50 timbres. Inicial cuesta $1,890 MXN al año e incluye timbrado ilimitado, herramientas de cobranza y CONTPAQi® Mi Factura. Equipos cuesta $2,790 MXN al año e incluye timbrado ilimitado y la administración de varios RFC. Todos los precios son más IVA."
           }
         },
         {
@@ -1242,11 +1266,9 @@
               <img src="https://www.contpaqi.com/hs-fs/hubfs/Logotipos%202026/Administracion/CONTPAQi-Vende%C2%AE-2026.png?width=329&height=90&name=CONTPAQi-Vende%C2%AE-2026.png" alt="CONTPAQi Vende®" width="329" height="90" decoding="async">
             </div>
             <div class="badge"><span class="badge__dot"></span>CFDI 4.0 EN LA NUBE</div>
-            <h1 class="hero-title">Factura sin límite de timbres y agiliza tu cobranza con la edición Inicial</h1>
-            <p class="hero__lead c-desc-main">Factura desde tu navegador, sin instalar programas. La edición Light incluye 50 timbres por $690 MXN al año. Inicial incluye timbrado ilimitado por $1,890 MXN al año. Precios más IVA.</p>
+            <h1 class="hero-title">Factura CFDI 4.0 en la nube, a tu ritmo</h1>
+            <p class="hero__lead c-desc-main">Factura desde tu navegador, sin instalar programas. Elige Light con 50 timbres o Inicial con timbrado ilimitado y herramientas de cobranza.</p>
             <div class="hero__cta">
-              <a href="https://servicios.contpaqi.com/App/OnLineSell/SaleDirect.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-custom-pill btn-lg" data-cta="hero-comprar">Comprar Inicial<i class="icon fa-solid fa-arrow-right" aria-hidden="true"></i>
-              </a>
               <a href="https://www.cfdi.com.mx/login/" target="_blank" rel="noopener noreferrer" class="btn btn-lg btn-outline-m" data-cta="hero-login">
                 Iniciar sesión
               </a>
@@ -1262,48 +1284,46 @@
             </ul>
           </div>
 
-          <div class="mock" id="hero-ediciones" role="region" aria-roledescription="carrusel" aria-label="Ediciones de CONTPAQi Vende®">
-            <div class="mock__slides" id="hero-ediciones-slides">
-              <article class="mock__slide" role="group" aria-roledescription="diapositiva" aria-labelledby="hero-light-title">
-                <div class="mock__image">
-                  <!-- TODO: reemplazar imagen de la edición Light -->
-                  <img class="mock__img" src="https://www.contpaqi.com/hubfs/imagen%20(6).png" alt="Panel de CONTPAQi Vende® con gráficas de ventas" fetchpriority="high" decoding="async">
-                </div>
-                <div class="mock__details">
-                  <h2 class="mock__title" id="hero-light-title">Light</h2>
-                  <p class="mock__subtitle">Si usabas CFDI en línea gratis</p>
-                  <div class="mock__action">
-                    <p class="mock__price"><strong>$690 MXN/año + IVA</strong> <span class="mock__timbres">50 timbres</span></p>
-                    <a class="btn btn-md btn-outline-m" href="#planes" data-plan-target="plan-light" aria-label="Ver plan Light">Ver plan</a>
-                  </div>
-                </div>
-              </article>
-
-              <article class="mock__slide mock__slide--inicial" role="group" aria-roledescription="diapositiva" aria-labelledby="hero-inicial-title">
-                <div class="mock__image">
-                  <!-- TODO: reemplazar imagen de la edición Inicial -->
-                  <img class="mock__img" src="https://www.contpaqi.com/hubfs/imagen%20(6).png" alt="Panel de CONTPAQi Vende® con gráficas de ventas" loading="lazy" decoding="async">
-                </div>
-                <div class="mock__details">
-                  <h2 class="mock__title" id="hero-inicial-title">Inicial</h2>
-                  <p class="mock__subtitle">Timbrado ilimitado y cobranza</p>
-                  <div class="mock__action">
-                    <p class="mock__price"><strong>$1,890 MXN/año + IVA</strong></p>
-                    <a class="btn btn-md btn-outline-m" href="#planes" data-plan-target="plan-inicial" aria-label="Ver plan Inicial">Ver plan</a>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <div class="mock__navigation" role="group" aria-label="Elegir edición" hidden>
-              <button class="mock__arrow" type="button" data-slide-step="-1" aria-label="Anterior" aria-controls="hero-ediciones-slides"><span aria-hidden="true">‹</span></button>
-              <div class="mock__dots">
-                <button class="carousel__dot" type="button" aria-label="Mostrar Light" aria-controls="hero-ediciones-slides" aria-current="true"></button>
-                <button class="carousel__dot" type="button" aria-label="Mostrar Inicial" aria-controls="hero-ediciones-slides"></button>
+          <!-- Selector comercial: una imagen compartida, dos ofertas independientes. -->
+          <div class="mock" id="hero-ediciones" role="region" aria-label="Planes de CONTPAQi Vende®">
+            <div class="mock__navigation" hidden>
+              <div class="mock__tabs" role="tablist" aria-label="Selecciona tu plan">
+                <button type="button" class="mock__tab" id="hero-tab-light" role="tab" aria-selected="true" aria-controls="hero-panel-light">Light</button>
+                <button type="button" class="mock__tab" id="hero-tab-inicial" role="tab" aria-selected="false" aria-controls="hero-panel-inicial" tabindex="-1">Inicial</button>
               </div>
-              <button class="mock__arrow" type="button" data-slide-step="1" aria-label="Siguiente" aria-controls="hero-ediciones-slides"><span aria-hidden="true">›</span></button>
+
             </div>
-            <p class="sr-only" role="status" aria-atomic="true" data-slide-announcement></p>
+            <div class="mock__image">
+              <img class="mock__img" src="https://www.contpaqi.com/hubfs/imagen%20(6).png" alt="Panel de CONTPAQi Vende® con gráficas de ventas" fetchpriority="high" decoding="async">
+            </div>
+            <div class="mock__slides" id="hero-ediciones-slides">
+              <article class="mock__slide is-active" id="hero-panel-light" aria-labelledby="hero-light-title">
+                <div class="mock__details">
+                  <p class="mock__subtitle">Factura lo esencial con 50 timbres</p>
+                  <h2 class="mock__title" id="hero-light-title">Light</h2>
+                  <div class="mock__price price-offer">
+                    <span class="price-offer__previous"><span class="sr-only">Precio anterior: </span><s>$690 MXN</s></span>
+                    <span class="price-offer__current"><strong>$499</strong><span> MXN al año + IVA</span></span>
+                    <span class="price-offer__term">Por tiempo limitado</span>
+                  </div>
+                  <div class="mock__action">
+                    <a href="https://servicios.contpaqi.com/App/OnLineSell/SaleDirect.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-custom-pill btn-md" data-cta="hero-light-comprar">Comprar ahora<span class="sr-only"> Light (se abre en una pestaña nueva)</span></a>
+                    <a class="mock__plan-link" href="#plan-light" data-plan-target="plan-light">Ver plan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span class="sr-only"> de Light</span></a>
+                  </div>
+                </div>
+              </article>
+              <article class="mock__slide mock__slide--inicial" id="hero-panel-inicial" aria-labelledby="hero-inicial-title">
+                <div class="mock__details">
+                  <p class="mock__subtitle">Factura sin límites y agiliza tu cobranza</p>
+                  <h2 class="mock__title" id="hero-inicial-title">Inicial</h2>
+                  <div class="mock__price mock__price--regular"><span class="price-offer__current"><strong>$1,890</strong><span> MXN al año + IVA</span></span></div>
+                  <div class="mock__action">
+                    <a href="https://servicios.contpaqi.com/App/OnLineSell/SaleDirect.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-custom-pill btn-md" data-cta="hero-inicial-comprar">Comprar ahora<span class="sr-only"> Inicial (se abre en una pestaña nueva)</span></a>
+                    <a class="mock__plan-link" href="#plan-inicial" data-plan-target="plan-inicial">Ver plan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span class="sr-only"> de Inicial</span></a>
+                  </div>
+                </div>
+              </article>
+            </div>
           </div>
         </div>
       </div>
@@ -1388,14 +1408,17 @@
               </div>
               <p class="plan__desc">Para quienes vienen de CFDI Facturación en Línea + gratuito o emiten pocas facturas al mes.</p>
             </div>
-            <div class="plan__price"><strong>$690</strong><span> MXN al año + IVA</span></div>
+            <div class="plan__price price-offer">
+                <span class="price-offer__previous"><span class="sr-only">Precio anterior: </span><s>$690 MXN</s></span>
+                <span class="price-offer__current"><strong>$499</strong><span> MXN al año + IVA</span></span>
+                <span class="price-offer__term">Por tiempo limitado</span>
+              </div>
             <ul class="plan__list" role="list">
               <li class="is-strong"><i class="icon fa-solid fa-check" aria-hidden="true"></i><span>50 timbres incluidos</span></li>
               <li><i class="icon fa-solid fa-check" aria-hidden="true"></i><span>Importa hasta 250 XML históricos</span></li>
               <li><i class="icon fa-solid fa-check" aria-hidden="true"></i><span>Factura con 1 RFC y 1 usuario</span></li>
             </ul>
-            <!-- TODO: usar el enlace oficial de SaleDirect.aspx para la edición Light cuando esté disponible. -->
-            <a href="https://www.contpaqi.com/lp/vende-venta-directa" target="_blank" rel="noopener noreferrer" class="btn btn-outline-m btn-xl" data-cta="plan-light-distribuidor">Solicitar Light a un distribuidor<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+            <a href="https://servicios.contpaqi.com/App/OnLineSell/SaleDirect.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-custom-pill btn-xl" data-cta="plan-light-comprar">Comprar ahora<span class="sr-only"> Light (se abre en una pestaña nueva)</span></a>
           </article>
 
           <article class="plan plan--pro" id="plan-inicial" aria-labelledby="plan-inicial-title" tabindex="-1">
@@ -1479,8 +1502,8 @@
           <a href="#planes" class="btn btn-md btn-outline-m" data-cta="pasos-planes">Ver planes</a>
         </div>
         <aside class="steps__notice" aria-labelledby="steps-notice-title">
-          <h3 class="steps__notice-title" id="steps-notice-title">AVISO URGENTE:</h3>
-          <p>Estimado usuario, se le informa que el día 15 de febrero de 2027, vence el periodo de transición de noventa días naturales que nos fue otorgado por el SAT, derivado de la resolución de la revocación de la autorización para operar como proveedor de certificación de CFDI. Es importante comunicarle que, conforme a lo establecido en la regla 2.7.2.12., de la Resolución Miscelánea Fiscal vigente, el día 17 de diciembre de 2026, concluyen los primeros treinta días naturales que comprende dicho periodo y a partir de esta fecha, ya no se podrá realizar la certificación de CFDI, por lo que se le hace una atenta invitación para contratar a cualquiera de los proveedores de certificación de CFDI publicados como autorizados en el Portal del SAT en Internet.</p>
+          <p style="text-align: center; color: #545454; font-weight: normal; font-size: 16px; border-left: 2px dashed #0066B9; border-right: 2px dashed #0066B9; padding: 10px 24px;"><span id="steps-notice-title" style="color: rgba(102, 102, 102, 0.76);">AVISO URGENTE:</span> <br><br><span style="color: rgba(102, 102, 102, 0.76);">Estimado usuario, se le informa que el día 15 de febrero de 2027, vence el periodo de transición de noventa días naturales que nos fue otorgado por el SAT, derivado de la resolución de la revocación de la autorización para operar como proveedor de certificación de CFDI. Es importante comunicarle que, conforme a lo establecido en la regla 2.7.2.12., de la Resolución Miscelánea Fiscal vigente, el día 17 de diciembre de 2026, concluyen los primeros treinta días naturales que comprende dicho periodo y a partir de esta fecha, ya no se podrá realizar la certificación de CFDI, por lo que se le hace una atenta invitación para contratar a cualquiera de los proveedores de certificación de CFDI publicados como autorizados en el Portal del SAT en Internet.</span></p>
+          <div class="tp-notice-link"><a href="https://www.contpaqi.com/actualizaci%C3%B3n-en-nuestro-servicio-de-timbrado" target="_blank" rel="noopener noreferrer">Preguntas frecuentes <span aria-hidden="true">→</span><span class="sr-only"> (se abre en una pestaña nueva)</span></a></div>
         </aside>
       </div>
     </section>
@@ -1551,12 +1574,17 @@
           </div>
           <div class="migration__card">
             <h3 class="section-sub-title">Light</h3>
-            <p class="plan__price"><strong>$690</strong><span> MXN al año + IVA</span></p>
+            <div class="plan__price price-offer">
+                <span class="price-offer__previous"><span class="sr-only">Precio anterior: </span><s>$690 MXN</s></span>
+                <span class="price-offer__current"><strong>$499</strong><span> MXN al año + IVA</span></span>
+                <span class="price-offer__term">Por tiempo limitado</span>
+              </div>
             <ul class="plan__list" role="list">
               <li class="is-strong"><i class="icon fa-solid fa-check" aria-hidden="true"></i><span>50 timbres incluidos en la licencia anual</span></li>
               <li><i class="icon fa-solid fa-check" aria-hidden="true"></i><span>Importa hasta 250 XML de facturas anteriores</span></li>
               <li><i class="icon fa-solid fa-check" aria-hidden="true"></i><span>Emite facturas con 1 RFC y 1 usuario, sin instalar programas</span></li>
             </ul>
+            <a href="https://servicios.contpaqi.com/App/OnLineSell/SaleDirect.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-custom-pill btn-md" data-cta="migracion-light-comprar">Comprar ahora<span class="sr-only"> Light (se abre en una pestaña nueva)</span></a>
           </div>
         </div>
       </div>
@@ -1580,7 +1608,7 @@
               <h3 class="faq-question">¿Cuánto cuesta CONTPAQi Vende® y qué incluye cada edición?</h3>
               <i class="faq-icon fa-solid fa-chevron-down" aria-hidden="true"></i>
             </summary>
-            <div class="faq-answer"><p>Light cuesta $690 MXN al año e incluye 50 timbres. Inicial cuesta $1,890 MXN al año e incluye timbrado ilimitado, herramientas de cobranza y CONTPAQi® Mi Factura. Equipos cuesta $2,790 MXN al año e incluye timbrado ilimitado y la administración de varios RFC. Todos los precios son más IVA.</p></div>
+            <div class="faq-answer"><p>Light cuesta $499 MXN al año por tiempo limitado e incluye 50 timbres. Inicial cuesta $1,890 MXN al año e incluye timbrado ilimitado, herramientas de cobranza y CONTPAQi® Mi Factura. Equipos cuesta $2,790 MXN al año e incluye timbrado ilimitado y la administración de varios RFC. Todos los precios son más IVA.</p></div>
           </details>
           <details class="faq-item" name="faq">
             <summary class="faq-summary">
@@ -1665,7 +1693,7 @@
     <div class="container">
       <div class="cta__copy">
         <h2 id="cta-title" class="section-main-title text-white">Elige tu licencia para facturar con CONTPAQi Vende®</h2>
-        <p class="c-desc-main">Empieza con 50 timbres en la edición Light por $690 MXN al año o compara las ediciones con timbrado ilimitado. Precios más IVA.</p>
+        <p class="c-desc-main">Empieza con 50 timbres en la edición Light por $499 MXN al año por tiempo limitado o compara las ediciones con timbrado ilimitado. Precios más IVA.</p>
       </div>
       <div class="cta__actions">
         <a href="#planes" class="btn btn-custom-pill btn-lg" data-cta="cierre-planes">Ver planes y precios</a>
@@ -1863,38 +1891,101 @@
   <script>
     (function () {
       var carousel = document.getElementById('hero-ediciones');
+      if (!carousel) return;
       var navigation = carousel.querySelector('.mock__navigation');
+      var tabs = Array.from(carousel.querySelectorAll('.mock__tab'));
       var slides = Array.from(carousel.querySelectorAll('.mock__slide'));
-      var dots = Array.from(navigation.querySelectorAll('.carousel__dot'));
-      var announcement = carousel.querySelector('[data-slide-announcement]');
-      var activeIndex = 0;
-      var highlightedPlan;
-      var highlightTimer;
+      var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var activeIndex = 0, timer = null, stopped = motion.matches;
+      var hovering = false, focused = false, inView = true;
+      var touchStart = null;
+      var highlightedPlan, highlightTimer;
+      var ROTATION_MS = 7000;
 
       function showSlide(index) {
         activeIndex = (index + slides.length) % slides.length;
-        slides.forEach(function (slide, i) { slide.hidden = i !== activeIndex; });
-        dots.forEach(function (dot, i) {
-          if (i === activeIndex) dot.setAttribute('aria-current', 'true');
-          else dot.removeAttribute('aria-current');
+        slides.forEach(function (slide, i) {
+          var active = i === activeIndex;
+          slide.classList.toggle('is-active', active);
+          slide.inert = !active;
+          slide.setAttribute('aria-hidden', String(!active));
         });
-        announcement.textContent = 'Edición ' + slides[activeIndex].querySelector('.mock__title').textContent;
+        tabs.forEach(function (tab, i) {
+          tab.setAttribute('aria-selected', String(i === activeIndex));
+          tab.tabIndex = i === activeIndex ? 0 : -1;
+        });
       }
-
-      navigation.querySelectorAll('[data-slide-step]').forEach(function (button) {
-        button.addEventListener('click', function () {
-          showSlide(activeIndex + Number(button.dataset.slideStep));
+      function clearRotation() { window.clearTimeout(timer); timer = null; }
+      function scheduleRotation() {
+        clearRotation();
+        if (stopped || motion.matches || hovering || focused || !inView || document.hidden || document.querySelector('dialog[open]') || document.body.classList.contains('menu-open')) return;
+        timer = window.setTimeout(function () {
+          if (!document.querySelector('dialog[open]') && !document.body.classList.contains('menu-open')) showSlide(activeIndex + 1);
+          scheduleRotation();
+        }, ROTATION_MS);
+      }
+      function selectManually(index, moveFocus) {
+        var focusInPanel = slides[activeIndex].contains(document.activeElement);
+        stopped = true;
+        clearRotation();
+        if (focusInPanel) tabs[(index + slides.length) % slides.length].focus();
+        showSlide(index);
+        if (moveFocus) tabs[activeIndex].focus();
+      }
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener('click', function () { selectManually(i, false); });
+        tab.addEventListener('keydown', function (event) {
+          var next = activeIndex;
+          if (event.key === 'ArrowLeft') next--;
+          else if (event.key === 'ArrowRight') next++;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          selectManually(next, true);
         });
       });
-      dots.forEach(function (dot, i) {
-        dot.addEventListener('click', function () { showSlide(i); });
-      });
-      carousel.addEventListener('keydown', function (event) {
-        if (event.target.tagName !== 'BUTTON' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        event.preventDefault();
-        showSlide(activeIndex + (event.key === 'ArrowLeft' ? -1 : 1));
-      });
+      carousel.addEventListener('mouseenter', function () { hovering = true; clearRotation(); });
+      carousel.addEventListener('mouseleave', function () { hovering = false; scheduleRotation(); });
+      carousel.addEventListener('focusin', function () { focused = true; clearRotation(); });
+      carousel.addEventListener('focusout', function (event) { focused = carousel.contains(event.relatedTarget); scheduleRotation(); });
+      carousel.addEventListener('touchstart', function (event) {
+        if (event.touches.length !== 1 || event.target.closest('a,button')) return;
+        touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+        clearRotation();
+      }, { passive: true });
+      carousel.addEventListener('touchend', function (event) {
+        if (!touchStart) return;
+        var dx = event.changedTouches[0].clientX - touchStart.x, dy = event.changedTouches[0].clientY - touchStart.y;
+        touchStart = null;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) selectManually(activeIndex + (dx < 0 ? 1 : -1), false);
+        else scheduleRotation();
+      }, { passive: true });
+      carousel.addEventListener('touchcancel', function () { touchStart = null; scheduleRotation(); }, { passive: true });
+      document.addEventListener('visibilitychange', scheduleRotation);
+      function onMotionChange() { if (motion.matches) stopped = true; scheduleRotation(); }
+      if (motion.addEventListener) motion.addEventListener('change', onMotionChange);
+      else if (motion.addListener) motion.addListener(onMotionChange);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; scheduleRotation(); }, { threshold: .25 }).observe(carousel);
+      }
+      // Reiniciar el intervalo al cerrar el modal o menú, sin competir con ellos.
+      if ('MutationObserver' in window) {
+        var observer = new MutationObserver(scheduleRotation);
+        observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        function observeModal() {
+          var modal = document.getElementById('modal-transition-vende');
+          if (modal) observer.observe(modal, { attributes: true, attributeFilter: ['open'] });
+          scheduleRotation();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observeModal, { once: true });
+        else observeModal();
+      }
+      slides.forEach(function (slide, i) { slide.setAttribute('role', 'tabpanel'); slide.setAttribute('aria-labelledby', tabs[i].id); });
+      carousel.classList.add('is-enhanced');
+      showSlide(0);
+      navigation.hidden = false;
+      scheduleRotation();
 
       document.querySelectorAll('[data-plan-target]').forEach(function (link) {
         link.addEventListener('click', function (event) {
@@ -1917,8 +2008,6 @@
         });
       });
 
-      showSlide(0);
-      navigation.hidden = false;
     })();
   </script>
 
