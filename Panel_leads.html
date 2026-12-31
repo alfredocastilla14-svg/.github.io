@@ -1045,7 +1045,33 @@ dialog.person{width:min(694px,95vw)}
 @media(max-width:355px){
  #renewSwitch button{flex-direction:column;gap:3px}
 }
-\n</style>
+\n
+/* Lectura rápida y calidad de datos */
+.insights-sep{}
+.insights{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.insights article{padding:19px var(--pad) 20px}
+.insights h2{margin-bottom:6px}
+.insights .say{font-size:.95rem;color:var(--sub);margin-bottom:14px}
+.insights .say b{color:var(--ink)}
+.funnel{display:flex;flex-direction:column;gap:7px}
+.funnel button{display:grid;grid-template-columns:128px minmax(0,1fr) 112px;gap:12px;width:100%;text-align:left;font-size:.84rem;font-weight:540;color:var(--dark)}
+.funnel .bar{height:22px;background:#f0f2f7;border-radius:7px;overflow:hidden}
+.funnel .bar i{display:block;height:100%;min-width:4px;background:var(--color);border-radius:inherit}
+.funnel .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.funnel .val small{color:var(--muted);margin-left:6px}
+.quality{display:flex;flex-direction:column;gap:10px}
+.quality button{justify-content:flex-start;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:11px;border:1px solid #f1dfb4;background:#fffaee;color:var(--dark)}
+.quality button.ok{border-color:#cdeadd;background:#f2fbf7}
+.quality button:hover:not(:disabled){border-color:#8eaefe}
+.quality button:disabled{opacity:1}
+.quality strong{font-size:1.45rem;font-weight:700;min-width:66px;font-variant-numeric:tabular-nums}
+.quality span{display:block;line-height:1.35}
+.quality small{display:block;color:var(--muted);font-weight:440;font-size:.77rem}
+.quality .ic{margin-left:auto}
+@media(max-width:1050px){.insights{grid-template-columns:1fr}}
+@media(max-width:540px){.funnel button{grid-template-columns:82px minmax(0,1fr) 92px;gap:8px;font-size:.78rem}.funnel .val small{display:block;margin:0}}
+@media print{.insights{display:none}}
+</style>
 <style>.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .xgrid label{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:600;min-width:0}
 .xgrid select,.xgrid input,#xFind{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font:inherit;font-weight:400}
@@ -1115,6 +1141,7 @@ dialog.person{width:min(694px,95vw)}
 .tools label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;font-weight:580;flex:1 1 200px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 var(--pad) 14px;font-size:.82rem}
 .chips span{background:#f2f5fb;border-radius:8px;padding:6px 10px}
+.wdl{margin-top:auto;align-self:flex-start}
 .tag.high{background:#ffe4e6;color:#a4232f}
 @media(max-width:1000px){.mk{grid-template-columns:repeat(2,minmax(0,1fr))}.mk>div:first-child{grid-column:1/-1}.mcols{grid-template-columns:1fr}}
 </style>
@@ -1175,6 +1202,7 @@ dialog.person{width:min(694px,95vw)}
   <div id="analytics">
   <section id="kpis" aria-label="Indicadores del periodo"></section>
   <section class="panel secondary" id="otherMetrics" aria-label="Oportunidades y descartes"></section>
+  <section class="insights" id="insights" aria-label="Lectura rápida y calidad de datos"></section>
   <section class="panel areaPanel" id="areaOverview" aria-label="Resultados por área"></section>
   <section class="graphs" aria-label="Gráficas">
    <article class="panel chart-card evolution">
@@ -1633,9 +1661,9 @@ const mqlColumns=['nombre','fecha_ingreso','clasificacion','etapa_crm','canal','
 const customColumns={};
 let preset='default',visible=defaultColumns;
 function chooseColumns(){
- const key=['sql','missing','late'].includes(segment)||$('stage').value===WON?'sql':segment!=='all'?'mql':'default';
+ const key=segment==='dup'?'dup':['sql','missing','late'].includes(segment)||$('stage').value===WON?'sql':segment!=='all'?'mql':'default';
  if(preset!==key){
-  preset=key;visible=customColumns[key]||(key==='sql'?sqlColumns:key==='mql'?mqlColumns:defaultColumns);
+  preset=key;visible=customColumns[key]||(key==='dup'?['nombre','correo','fecha_ingreso','canal','campana','etapa']:key==='sql'?sqlColumns:key==='mql'?mqlColumns:defaultColumns);
   if(!visible.includes(sort)){sort='fecha_ingreso';dir=-1}
  }
 }
@@ -1697,8 +1725,30 @@ const segments={
  late:{label:'Cierre posterior',title:'Conquistas con cierre posterior al corte',match:r=>isSQL(r)&&r.fecha_cierre>cutoff},
  missing:{label:'Sin importe',title:'Conquistas sin importe',match:r=>isSQL(r)&&r.valor_estimado==null},
  pending:{label:'Sin etapa',title:'MQL con oportunidad sin etapa',match:r=>isMQL(r)&&!!r.id_oportunidad&&!r.etapa_crm},
- noOpp:{label:'Sin oportunidad',title:'MQL sin oportunidad',match:r=>isMQL(r)&&!r.id_oportunidad}
+  noOpp:{label:'Sin oportunidad',title:'MQL sin oportunidad',match:r=>isMQL(r)&&!r.id_oportunidad},
+  dup:{label:'Correo repetido',title:'Leads con correo repetido',match:r=>isDup(r)}
 };
+/* Calidad de datos: un correo está repetido si aparece en más de un registro de todo el panel */
+const emailKey=r=>txt(r.correo).toLowerCase();
+const emailTimes=data.reduce((m,r)=>{const k=emailKey(r);if(k)m.set(k,(m.get(k)||0)+1);return m},new Map());
+const isDup=r=>emailTimes.get(emailKey(r))>1;
+function quality(rows){
+ const dups=rows.filter(isDup),sql=rows.filter(isSQL);
+ return {dupRows:dups.length,dupEmails:new Set(dups.map(emailKey)).size,sql:sql.length,noAmount:sql.filter(r=>r.valor_estimado==null).length};
+}
+const per100=(n,d)=>{const v=d?100*n/d:0;return v&&v<1?v.toFixed(1):String(Math.round(v))};
+function renderInsights(a){
+ const el=$('insights'),q=quality(filtered);
+ if(!a.n){el.innerHTML='';return}
+ const step=(attr,label,n,color)=>`<button ${attr} title="Ver ${esc(label.toLowerCase())}"><span>${label}</span><span class="bar" aria-hidden="true"><i style="width:${100*n/a.n}%;--color:${color}"></i></span><span class="val">${num(n)}<small>${pct(n,a.n)}</small></span></button>`;
+ const check=(seg,n,title,note)=>`<button class="${n?'':'ok'}" ${n?`data-go="${seg}"`:'disabled'}><strong>${num(n)}</strong><span>${title}<small>${note}</small></span>${n?icon('ChevronRight'):''}</button>`;
+ el.innerHTML=`<article class="panel"><h2>Lectura rápida</h2>
+  <p class="say">De cada 100 leads, <b>${per100(a.mql,a.n)}</b> se califican (MQL), <b>${per100(a.sql,a.n)}</b> terminan en conquista (SQL) y <b>${per100(a.lost,a.n)}</b> se descartan.</p>
+  <div class="funnel">${step('data-go="all"','Leads',a.n,'#6556cc')}${step('data-go="mql"','Calificados',a.mql,mqlColor)}${step('data-go="sql"','Conquistas',a.sql,sqlColor)}${step(`data-stage="${LOST}"`,'Descartados',a.lost,'#ff747b')}</div></article>
+  <article class="panel"><h2>Calidad de datos</h2><p class="say">Qué conviene depurar en la selección actual.</p><div class="quality">
+  ${check('dup',q.dupEmails,'Correos repetidos',q.dupEmails?num(q.dupRows)+' registros usan un correo que se repite en el panel':'Sin correos repetidos')}
+  ${check('missing',q.noAmount,'Conquistas sin importe',q.noAmount?'de '+num(q.sql)+' conquistas':'Las '+num(q.sql)+' conquistas tienen importe')}</div></article>`;
+}
 function cards(a){
  const {n,mql,sql,days,series}=a;
  const items=[
@@ -1921,7 +1971,7 @@ function areaAction(d){
 function renderCharts(){
  barChart?.destroy();donutChart?.destroy();barChart=donutChart=null;
  if(view!=='dashboard')return;
- renderAreas();$('kpis').innerHTML=cards(stats);$('otherMetrics').innerHTML=secondary(stats);barChart=monthlyPlot($('monthly'),stats);lossPlot($('breakdown'),stats);donutChart=mixPlot($('distribution'),stats);
+ renderAreas();$('kpis').innerHTML=cards(stats);$('otherMetrics').innerHTML=secondary(stats);renderInsights(stats);barChart=monthlyPlot($('monthly'),stats);lossPlot($('breakdown'),stats);donutChart=mixPlot($('distribution'),stats);
 }
 function summaryTable(a){
  return `<div class="table-scroll"><table class="mini"><thead><tr>${['Mes','Leads','MQL','SQL','MQL → SQL','Con oport.','Activas','Perdidas','Por confirmar','Descartes','En seguimiento'].map(k=>`<th>${k}</th>`).join('')}</tr></thead>
@@ -2023,7 +2073,7 @@ function render(){
  for(const b of $$('[data-tab]'))if(b.dataset.tab===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
  $('title').textContent={month:'Mes activo por semana',dashboard:'Panel de leads',leads:'Consulta de leads',history:'Histórico de campañas',funnel:'Calificados y conquistas',compare:'Comparar periodos'}[view];
  $('analytics').hidden=view!=='dashboard';$('records').hidden=!['dashboard','leads'].includes(view);$('commercial').hidden=view!=='funnel';$('historic').hidden=view!=='history'||historyMode!=='all';$('historical').hidden=view!=='history';
- $('exportBtn').disabled=!filtered.length||view==='compare'&&!rightQ;
+ $('exportBtn').disabled=!filtered.length||view==='compare'&&!rightQ;$('exportBtn').classList.toggle('primary',view!=='month');
  $('recordsTitle').textContent=view==='dashboard'?'Detalle de leads':segments[segment].title;
  document.querySelector('[data-act=print]').disabled=$('exportBtn').disabled;
  $('live').textContent=`${num(stats.mql)} MQL y ${num(stats.sql)} SQL. ${num(stats.n)} ${stats.n===1?'registro':'registros'}. ${num(stats.active)} ${stats.active===1?'oportunidad activa':'oportunidades activas'} y ${num(stats.lost)} ${stats.lost===1?'descarte':'descartes'}.`;
@@ -2106,7 +2156,7 @@ function handleDetail(d,b){
  if(d.go){
   closeModal();
   if(d.go==='funnel'){switchTab('funnel');return true}
-  segment=d.go;page=1;view='leads';
+  segment=d.go;page=1;view='leads';if(d.go==='dup'){sort='correo';dir=1}
   detailGroup=d.group!=null?{key:groupBy,value:groupRows[+d.group].label}:null;
   if(d.period){$('month').value=d.period;}
   render();window.scrollTo({top:0});return true;
@@ -2228,7 +2278,7 @@ function buildPeriods(){
 buildPeriods();
 const periodList=kind=>[...periods].filter(([,p])=>p.kind===kind).map(([k])=>k);
 const channelSet=()=>channel?[channel]:sector===renewSection||renewalCampaigns.includes(campaign)?[renewSection]:ruleFilter==='unknown'||sector==='Blog'||campaign==='Blog'?['Otros']:ruleFilter==='inferred'?['PW','LP']:channelNames;
-const pill=(k,txt,sel)=>`<button data-channel="${esc(k)}" ${k===renewSection?'class="renewBtn"':''} aria-pressed="${k===sel}">${txt}</button>`;
+const pill=(k,txt,sel)=>`<button data-channel="${esc(k)}" title="${channelTitle[k]||'Todos los canales'}" ${k===renewSection?'class="renewBtn"':''} aria-pressed="${k===sel}">${txt}</button>`;
 function renderRenewSwitch(rows){
  const el=$('renewSwitch');
  el.hidden=!inRenewals()||!!jump||!!detailGroup;
@@ -2640,7 +2690,7 @@ const dayOf=r=>+r.fecha_ingreso.slice(8);
 const tally=rows=>{const v={n:rows.length,mql:0,sql:0,lost:0,other:0,junk:0,sum:0,amounts:0};for(const r of rows){v.mql+=+isMQL(r);v.sql+=+isSQL(r);v.lost+=+(r.etapa===LOST);v.other+=+belongs(r,'other');v.junk+=+isJunk(r);if(isSQL(r)&&r.valor_estimado!=null){v.sum+=r.valor_estimado;v.amounts++}}return v};
 const countBy=(rows,fn)=>{const m=new Map();for(const r of rows){const k=fn(r);if(k)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])};
 const groupRowsBy=(rows,fn)=>{const m=new Map();for(const r of rows){const k=fn(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return m};
-const monthScope=()=>data.filter(r=>(!ruleFilter||r.channelRule===ruleFilter)&&(includeBlog||r.area!=='Blog')&&(!channel||r.canal===channel)&&(!sector||r.area===sector)&&(!campaign||r.campana===campaign)&&(!originFilter||originOf(r)===originFilter)&&(!formFilter||formOf(r)===formFilter));
+const monthScope=(ch=channel)=>data.filter(r=>(!ruleFilter||r.channelRule===ruleFilter)&&(includeBlog||r.area!=='Blog')&&(!ch||r.canal===ch)&&(!sector||r.area===sector)&&(!campaign||r.campana===campaign)&&(!originFilter||originOf(r)===originFilter)&&(!formFilter||formOf(r)===formFilter));
 /* Familia reúne ediciones Nube y Escritorio: evita falsas caídas cuando cambia el nombre de la página */
 const famKey=r=>(r.familia||r.campana)+' ('+r.canal+')';
 const campKey=r=>r.campana+' ('+r.canal+')';
@@ -2688,8 +2738,9 @@ function campaigns(rows){
   return [...groupRowsBy(rows,campKey)].map(([k,set])=>({k,set,canal:set[0].canal,name:set[0].campana,...tally(set)}));
 }
 /* Alto: 40% o más de sus leads es basura. Medio: 20% o más. Solo campañas con 20 casos o más. */
-function reviewList(rows){
-  return campaigns(rows).filter(c=>c.junk>=20&&c.junk/c.n>=.2).map(c=>({...c,level:c.junk/c.n>=.4?'Alto':'Medio',why:evidence(c.set.filter(isJunk))||'Sin marcas de consumo repetidas'})).sort((a,b)=>b.junk/b.n-a.junk/a.n);
+const minJunk=share=>Math.max(5,Math.round(20*share));
+function reviewList(rows,min=20){
+  return campaigns(rows).filter(c=>c.junk>=min&&c.junk/c.n>=.2).map(c=>({...c,level:c.junk/c.n>=.4?'Alto':'Medio',why:evidence(c.set.filter(isJunk))||'Sin marcas de consumo repetidas'})).sort((a,b)=>b.junk/b.n-a.junk/a.n);
 }
 
 function monthModel(){
@@ -2719,6 +2770,19 @@ function weekStory(w,before){
 }
 /* w.n = leads de la semana; w.num = número de semana */
 const asWeek=w=>w&&{...w,num:w.n,n:w.set.length};
+function attributionTodo(rows,t,share=1){
+  const todo=[];
+  const camps=campaigns(rows);
+  const top=[...camps].sort((a,b)=>b.mql-a.mql).slice(0,3).filter(c=>c.mql);
+  if(top.length)todo.push(`<b>Sostener lo que canaliza:</b> ${top.map(c=>esc(c.k)+' ('+num(c.mql)+', '+pct(c.mql,c.n)+')').join(', ')}.`);
+  const weak=camps.filter(c=>c.n>=Math.max(25,100*share)&&c.mql/c.n<.01).sort((a,b)=>b.n-a.n).slice(0,3);
+  if(weak.length)todo.push(`<b>Volumen sin canalización</b> (menos de 1%): ${weak.map(c=>esc(c.k)+' '+num(c.mql)+' de '+num(c.n)).join(', ')}. Revisar anuncio, segmentación y formulario.`);
+  const review=reviewList(rows,minJunk(share)).slice(0,3);
+  if(review.length)todo.push(`<b>Revisar segmentación por descartes basura:</b> ${review.map(c=>esc(c.k)+' '+pct(c.junk,c.n)+(brands(c.set.filter(isJunk)).length?' ('+esc(evidence(c.set.filter(isJunk)))+')':'')).join('; ')}.`);
+  const byChannel=countBy(rows.filter(isJunk),r=>r.canal)[0];
+  if(byChannel)todo.push(`<b>Dónde nace la basura:</b> ${pct(byChannel[1],t.junk)} de ${num(t.junk)} casos viene de ${esc(byChannel[0])}.`);
+  return todo;
+}
 function executive(x){
   const {t,p,rows,prev,list}=x;
   const lead=`Del 1–${activeEnd} de ${monthName(activeMonth)} entraron <b>${num(t.n)} leads</b>${prevMonth&&p.n?', '+change(t.n,p.n)+' contra los mismos días de '+monthName(prevMonth):''}. Se canalizaron <b>${num(t.mql)}</b> (${pct(t.mql,t.n)}) y ${num(t.sql)} ya son conquista.`;
@@ -2736,15 +2800,7 @@ function executive(x){
   }
   const why=countBy(rows.filter(r=>r.etapa===LOST),r=>r.nivel_descarte);
   if(why.length)facts.push(`De ${num(t.lost)} descartes, ${why.slice(0,2).map(([k,n])=>esc(k)+' explica '+pct(n,t.lost)).join(' y ')}.`);
-  const camps=campaigns(rows);
-  const top=[...camps].sort((a,b)=>b.mql-a.mql).slice(0,3).filter(c=>c.mql);
-  if(top.length)todo.push(`<b>Sostener lo que canaliza:</b> ${top.map(c=>esc(c.k)+' ('+num(c.mql)+', '+pct(c.mql,c.n)+')').join(', ')}.`);
-  const weak=camps.filter(c=>c.n>=100&&c.mql/c.n<.01).sort((a,b)=>b.n-a.n).slice(0,3);
-  if(weak.length)todo.push(`<b>Volumen sin canalización</b> (menos de 1%): ${weak.map(c=>esc(c.k)+' '+num(c.mql)+' de '+num(c.n)).join(', ')}. Revisar anuncio, segmentación y formulario.`);
-  const review=reviewList(rows).slice(0,3);
-  if(review.length)todo.push(`<b>Revisar segmentación por descartes basura:</b> ${review.map(c=>esc(c.k)+' '+pct(c.junk,c.n)+(brands(c.set.filter(isJunk)).length?' ('+esc(evidence(c.set.filter(isJunk)))+')':'')).join('; ')}.`);
-  const byChannel=countBy(rows.filter(isJunk),r=>r.canal)[0];
-  if(byChannel)todo.push(`<b>Dónde nace la basura:</b> ${pct(byChannel[1],t.junk)} de ${num(t.junk)} casos viene de ${esc(byChannel[0])}.`);
+  todo.push(...attributionTodo(rows,t));
   return {lead,facts,todo};
 }
 function monthKpis(x){
@@ -2780,7 +2836,7 @@ function viewSummary(x){
    tr(['Total del mes',one(x.t.n/activeEnd),num(x.t.n),num(x.t.mql),pct(x.t.mql,x.t.n),num(x.t.sql),num(x.t.lost),num(x.t.other)])))}
   <div class="wgrid">${[...x.list].reverse().map(w=>`<article class="panel wcard"><h3>Semana ${w.n} · ${w.label} ${partial(w)}</h3>
    <div class="wnums"><div><small>Leads</small>${wl(w,w.set.length,'n')}</div><div><small>Canalizados</small>${wl(w,w.mql,'mql','mql')}</div><div><small>SQL</small>${wl(w,w.sql,'sql','sql')}</div><div><small>Descartes</small>${wl(w,w.lost,'d')}</div></div>
-   <ul>${weekStory(asWeek(w),asWeek(x.list[w.n-2])).map(t=>`<li>${t}</li>`).join('')}</ul></article>`).join('')}</div>`;
+   <ul>${weekStory(asWeek(w),asWeek(x.list[w.n-2])).map(t=>`<li>${t}</li>`).join('')}</ul><button class="btn minor wdl" data-mr="${w.n-1}">${icon('Download')}Descargar semana ${w.n}</button></article>`).join('')}</div>`;
 }
 function agentData(x){
   return [...groupRowsBy(x.rows.filter(isMQL),agent)].map(([name,set])=>({name,set,...tally(set),byWeek:x.list.map(w=>set.filter(r=>dayOf(r)>=w.start&&dayOf(r)<=w.end).length),camps:countBy(set,campKey).slice(0,3),channels:countBy(set,r=>r.canal)})).sort((a,b)=>b.mql-a.mql||b.sql-a.sql);
@@ -2858,7 +2914,7 @@ function renderMonth(){
   mpaths=[];
   if(!x.t.n){el.innerHTML=`<div class="panel">${emptyMarkup()}</div>`;return}
   el.innerHTML=`<div class="mbar"><div class="segments">${Object.entries(mtabs).map(([k,v])=>`<button data-mtab="${k}" class="${mtab===k?'on':''}" aria-pressed="${mtab===k}">${v}</button>`).join('')}</div>
-   <div class="inline"><button class="btn minor" data-act="copySummary">Copiar resumen</button><button class="btn minor primary" data-act="monthXLSX">${icon('Download')}Reporte en Excel</button></div></div>
+   <div class="inline"><button class="btn minor" data-act="copySummary">Copiar resumen</button><button class="btn minor" data-act="monthReport">${icon('FileSpreadsheet')}Reporte en Excel</button><button class="btn minor primary" data-act="monthPpt">${icon('Download')}Reporte en PowerPoint</button></div></div>
   ${({summary:viewSummary,agents:viewAgents,attr:viewAttr,compare:viewCompare})[mtab](x)}`;
 }
 function monthChange(el){
@@ -2878,41 +2934,6 @@ async function copySummary(){
   const text=summaryText();
   try{await navigator.clipboard.writeText(text);toast('Resumen copiado. Pégalo en tu correo o chat.')}
   catch{openModal('Copiar resumen',`<p class="subtle">Selecciona el texto y cópialo.</p><textarea rows="18" style="width:100%;font:inherit;font-size:.85rem">${esc(text)}</textarea>`)}
-}
-async function monthXLSX(){
-  const x=monthModel(),e=executive(x),A=cut(x,cmpA),B=cut(x,cmpB);
-  const book=new ExcelJS.Workbook();book.creator='Leadflow';
-  const sheet=(name,widths)=>{const s=book.addWorksheet(name);s.columns=widths.map(width=>({width}));return s};
-  const title=(s,t)=>{const r=s.addRow([t]);r.font={bold:true,size:13,color:{argb:'FF14213D'}}};
-  const block=(s,t,head,rows)=>{
-    title(s,t);
-    s.addRow(head).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF2454B9'}};c.alignment={wrapText:true,vertical:'middle'}});
-    for(const row of rows)s.addRow(row);
-    s.addRow([]);
-  };
-  let s=sheet('Resumen ejecutivo',[110]);
-  title(s,'Resumen ejecutivo · '+monthTitle+' · corte al '+cutShort);
-  for(const line of summaryText().split('\n').slice(2))s.addRow([line]).alignment={wrapText:true,vertical:'top'};
-  s=sheet('Resultado General',[38,20,20,16,42,14]);
-  const st=statusTable(A,B);block(s,'Resumen general de leads',st.head,st.rows);
-  block(s,'MQLs por campaña (canalizaciones) · mes',['Campaña','MQLs'],campaigns(x.rows).filter(c=>c.mql).sort((a,b)=>b.mql-a.mql).map(c=>[c.k,c.mql]));
-  block(s,'Motivos de descartes basura · mes',['Motivo','Descartados','% del total'],countBy(x.rows.filter(isJunk),r=>r.motivo_crm).map(([k,n])=>[k,n,pct(n,x.t.junk)]));
-  block(s,'Descartes basura por campaña · mes',['Campaña','Basura','% del total','% de sus leads'],campaigns(x.rows).filter(c=>c.junk).sort((a,b)=>b.junk-a.junk).map(c=>[c.k,c.junk,pct(c.junk,x.t.junk),pct(c.junk,c.n)]));
-  block(s,'Campañas que requieren mayor revisión',['Campaña','Leads','Basura','% basura','Evidencia identificada','Atención'],reviewList(x.rows).map(c=>[c.k,c.n,c.junk,pct(c.junk,c.n),c.why,c.level]));
-  for(const c of (channel?[channel]:channelNames)){
-    const d=channelCompare(A,B,c);if(!d.total.a.n&&!d.total.b.n)continue;
-    s=sheet('Campañas '+c,[34,...Array(15).fill(12)]);
-    block(s,`Campañas ${c} · anterior ${A.label} · actual ${B.label}`,['Campaña',...colNames.map(h=>h+' ant.'),...colNames.map(h=>h+' act.'),...colNames.map(h=>'Δ '+h)],[...d.list,d.total].map(compareCells));
-  }
-  s=sheet('Canalizadores',[36,16,12,...x.list.map(()=>12),10,18,40]);
-  block(s,'Quién está canalizando · '+monthTitle,['Agente','Canalizaciones','% del total',...x.list.map(w=>'S'+w.n+' '+w.label),'SQL','Importe SQL','Lo que más canaliza'],agentData(x).map(a=>[a.name,a.mql,pct(a.mql,x.t.mql),...a.byWeek,a.sql,a.sum,a.camps[0]?.[0]||'']));
-  s=sheet('Atribución',[44,10,16,10,14,8,16,10,10]);
-  block(s,'Atribución por '+attrOptions[attrBy].toLowerCase(),[attrOptions[attrBy],'Leads','Canalizaciones','% MQL','% canalizaciones','SQL','Importe SQL','Basura','% basura'],attrData(x.rows).map(a=>[a.k,a.n,a.mql,pct(a.mql,a.n),pct(a.mql,x.t.mql),a.sql,a.sum,a.junk,pct(a.junk,a.n)]));
-  s=sheet('Semanas',[14,14,10,14,16,10,8,14,14]);
-  block(s,'Semana por semana',['Semana','Fechas','Leads','Leads por día','Canalizaciones','% MQL','SQL','Descartados','Otras fases'],x.list.map(w=>[w.n,w.label,w.set.length,+w.avg.toFixed(1),w.mql,pct(w.mql,w.set.length),w.sql,w.lost,w.other]));
-  if(utmBook.month===activeMonth){s=sheet('Descartes basura UTM',[34,56,14,12]);block(s,'Por origen, campaña UTM y fuente (del Excel cargado)',['Origen del candidato','UTM Campaign','UTM Source','Cantidad'],utmBook.rows)}
-  download(new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Reporte_'+activeMonth+'_corte_'+cutoff+'.xlsx');
-  toast('Reporte de Excel listo.');
 }
 async function readUTM(file){
   const w=new ExcelJS.Workbook();await w.xlsx.load(await file.arrayBuffer());
@@ -2953,8 +2974,289 @@ function printMonth(){
   <h2>Campañas que requieren revisión</h2>${simple(['Campaña','Basura','% de sus leads','Evidencia','Atención'],reviewList(x.rows).map(c=>[esc(c.k),num(c.junk),pct(c.junk,c.n),esc(c.why),c.level]))}`;
 }
 
+/* ---- Reporte a la medida: una semana o un rango, con las secciones que se elijan ---- */
+const mrParts=[['summary','Resumen y semana'],['agents','Canalizadores'],['attr','Atribución'],['compare','Comparativo'],['utm','Descartes por UTM (mes completo)'],['leads','Lista de leads (solo Excel, datos personales)']];
+function openReport(index,format){
+  const last=weeks.length-1,whole=index==='all';
+  const from=whole?0:Number.isInteger(index)?index:last,to=whole?last:from;
+  const opts=weeks.map((w,i)=>[String(i),'Semana '+w.n+' · '+w.label+(w.cut?' (en curso)':'')]);
+  const list=(id,v)=>`<select id="${id}">${opts.map(([k,t])=>option(k,t,v)).join('')}</select>`;
+  openModal('Reporte a tu medida',`
+  <fieldset><legend>Semana</legend>
+   <div class="xlinks">${weeks.map((w,i)=>`<button type="button" class="link" data-mrpick="${i}">Semana ${w.n}</button>`).join('')}<button type="button" class="link" data-mrpick="all">Mes completo</button></div>
+   <div class="xgrid"><label>Desde${list('mrFrom',String(from))}</label><label>Hasta${list('mrTo',String(to))}</label></div></fieldset>
+  <fieldset><legend>Qué incluir</legend><div class="xlist">${mrParts.filter(([k])=>k!=='utm'||utmBook.month===activeMonth).map(([k,t])=>`<label><input type="checkbox" name="mrPart" value="${k}" ${k==='utm'||k==='leads'?'':'checked'}> <span>${t}</span></label>`).join('')}</div></fieldset>
+  <div class="xgrid">
+   <label>Canal<select id="mrChannel">${[['','Todos los canales'],...channelNames.map(c=>[c,c])].map(([k,t])=>option(k,t,channel)).join('')}</select></label>
+   <label>Comparativo<select id="mrMode">${option('total','Acumulado al corte (como tu reporte)',cmpMode)}${option('week','Solo la semana contra la anterior',cmpMode)}</select></label>
+  </div>
+  <label class="field">Nombre del archivo<input id="mrName" type="text" maxlength="120"></label>
+  <p class="subtle" id="mrInfo" aria-live="polite"></p>
+  <div class="xfoot"><strong id="mrCount"></strong><span><button type="button" class="btn" data-act="close">Cancelar</button> <button type="button" class="btn ${format==='pptx'?'':'primary'}" id="mrGo">Descargar Excel</button> <button type="button" class="btn ${format==='xlsx'?'':'primary'}" id="mrPpt">Descargar PowerPoint</button></span></div>`,'wide');
+  mrNameEdited=false;mrRefresh();
+}
+let mrNameEdited=false;
+/* Periodo elegido y contra qué se compara */
+function mrModel(){
+  const a=+$('mrFrom').value,b=+$('mrTo').value,ch=$('mrChannel').value,mode=$('mrMode').value;
+  const scope=monthScope(ch),month=scope.filter(r=>r.mes_etiqueta===activeMonth);
+  const between=(list,s,e)=>list.filter(r=>dayOf(r)>=s&&dayOf(r)<=e);
+  const range=(s,e,m=activeMonth)=>(s===e?s:s+'–'+e)+' '+MES[+m.slice(5)-1];
+  const start=weeks[a].start,end=weeks[b].end,sel=weeks.slice(a,b+1),rows=between(month,start,end);
+  const whole=a===0&&b===weeks.length-1;
+  const name=whole?'Mes completo':a===b?'Semana '+weeks[a].n:'Semanas '+weeks[a].n+' a '+weeks[b].n;
+  const prevRows=prevMonth?scope.filter(r=>r.mes_etiqueta===prevMonth):[];
+  let prev;
+  if(a===0){const s=mode==='total'?1:start;prev={rows:between(prevRows,s,end),label:prevMonth?range(s,end,prevMonth):'sin mes previo',days:end-s+1}}
+  else if(mode==='total')prev={rows:between(month,1,start-1),label:range(1,start-1),days:start-1};
+  else{const s=weeks[Math.max(0,a-(b-a+1))].start;prev={rows:between(month,s,start-1),label:range(s,start-1),days:start-s}}
+  const cur=mode==='total'?{rows:between(month,1,end),label:range(1,end)}:{rows,label:range(start,end)};
+  /* Para narrar, el anterior siempre son las semanas justo antes (o los mismos días del mes previo) */
+  let before;
+  if(a===0)before={rows:between(prevRows,start,end),label:prevMonth?range(start,end,prevMonth):'',days:end-start+1};
+  else{const s=weeks[Math.max(0,a-(b-a+1))].start;before={rows:between(month,s,start-1),label:range(s,start-1),days:start-s}}
+  return {a,b,ch,mode,rows,sel,name,label:range(start,end),days:end-start+1,prev,cur,before};
+}
+function mrRefresh(){
+  const m=mrModel(),parts=[...dialog.querySelectorAll('input[name="mrPart"]:checked')];
+  $('mrCount').textContent=num(m.rows.length)+' leads · '+m.label;
+  const filters=[sector,campaign,originFilter,formFilter,includeBlog?'':'Sin Blog',ruleLabels[ruleFilter]].filter(Boolean);
+  $('mrInfo').textContent=(m.prev.rows.length?`Comparativo: ${m.prev.label} contra ${m.cur.label}.`:'Sin periodo anterior para comparar.')+(filters.length?' También aplican tus filtros: '+filters.join(', ')+'.':'');
+  $('mrGo').disabled=!m.rows.length||!parts.length;
+  $('mrPpt').disabled=!m.rows.length||!parts.some(p=>p.value!=='leads');
+  if(!mrNameEdited)$('mrName').value=xClean(`Reporte ${monthTitle} ${m.name} ${m.label}${m.ch?' '+m.ch:''}`);
+}
+function periodSummary(m){
+  const t=tally(m.rows),p=tally(m.before.rows),has=p.n>0;
+  const lead=`${m.name} (${m.label}): entraron ${num(t.n)} leads, se canalizaron ${num(t.mql)} (${pct(t.mql,t.n)}) y ${num(t.sql)} ya son conquista.`;
+  const facts=[];
+  if(has){
+    facts.push(`Leads por día: ${one(t.n/m.days)} contra ${one(p.n/m.before.days)} (${m.before.label}), ${plainText(change(t.n/m.days,p.n/m.before.days))}.`);
+    facts.push(`% MQL: ${pct(t.mql,t.n)} contra ${pct(p.mql,p.n)}.`);
+    const mv=movers(m.rows,m.before.rows,m.days,m.before.days),up=mv[0],dn=mv.at(-1);
+    if(up&&up.d>=1)facts.push(`Subió más: ${up.k}, de ${one(up.a)} a ${one(up.b)} leads por día.`);
+    if(dn&&dn.d<=-1)facts.push(`Bajó más: ${dn.k}, de ${one(dn.a)} a ${one(dn.b)} leads por día.`);
+  }
+  const top=countBy(m.rows,famKey)[0];
+  if(top)facts.push(`La que más trajo: ${top[0]}, ${num(top[1])} leads (${pct(top[1],t.n)}).`);
+  const who=countBy(m.rows.filter(isMQL),agent)[0];
+  if(who)facts.push(`Quien más canalizó: ${who[0]}, ${num(who[1])} de ${num(t.mql)}.`);
+  const why=countBy(m.rows.filter(r=>r.etapa===LOST),r=>r.nivel_descarte)[0];
+  if(why)facts.push(`Descarte principal: ${why[0]} (${pct(why[1],t.lost)} de ${num(t.lost)}).`);
+  const kpis=[['Leads',t.n,has?p.n:''],['Canalizaciones (MQL)',t.mql,has?p.mql:''],['% MQL',pct(t.mql,t.n),has?pct(p.mql,p.n):''],['Conquistas (SQL)',t.sql,has?p.sql:''],['Importe SQL (MXN)',t.sum,has?p.sum:''],['Descartados',t.lost,has?p.lost:''],['Otras fases',t.other,has?p.other:''],['Descartes basura',t.junk,has?p.junk:'']];
+  return {t,lead,facts,todo:attributionTodo(m.rows,t,m.days/activeEnd).map(plainText),kpis};
+}
+async function reportBook(m,parts){
+  const x=periodSummary(m),t=x.t;
+  const book=new ExcelJS.Workbook();book.creator='Leadflow';
+  const sheet=(name,widths)=>{const s=book.addWorksheet(name,{pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});s.columns=widths.map(width=>({width}));return s};
+  const title=(s,text)=>{s.addRow([text]).font={bold:true,size:13,color:{argb:'FF14213D'}}};
+  const block=(s,name,head,rows)=>{
+    title(s,name);
+    s.addRow(head).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF2454B9'}};c.alignment={wrapText:true,vertical:'middle'}});
+    for(const row of rows)s.addRow(row);
+    s.addRow([]);
+  };
+  const scope=[m.ch&&'Canal '+m.ch,sector,campaign,originFilter,formFilter,includeBlog?'':'Sin Blog',ruleLabels[ruleFilter]].filter(Boolean).join(' · ');
+  const heading=`${monthTitle} · ${m.name} · ${m.label}${scope?' · '+scope:''}`;
+  let s;
+  if(parts.has('summary')){
+    s=sheet('Resumen y semana',[44,18,18,16,14,10,14,14]);
+    title(s,'Resumen ejecutivo · '+heading);
+    const text=line=>{const row=s.addRow([line]);s.mergeCells(row.number,1,row.number,8);row.alignment={wrapText:true,vertical:'top'};row.height=Math.max(16,16*Math.ceil(line.length/130))};
+    text(x.lead);s.addRow([]);
+    block(s,'Indicadores',['Indicador',m.label,m.before.label||'Anterior'],x.kpis);
+    title(s,'Qué pasó');x.facts.forEach(f=>text('• '+f));s.addRow([]);
+    title(s,'Qué atender');x.todo.forEach(f=>text('• '+f));s.addRow([]);
+    block(s,'Semana',['Semana','Fechas','Leads','Canalizaciones','% MQL','SQL','Descartados','Otras fases'],m.sel.map(w=>{const v=tally(m.rows.filter(r=>dayOf(r)>=w.start&&dayOf(r)<=w.end));return ['Semana '+w.n,w.label,v.n,v.mql,pct(v.mql,v.n),v.sql,v.lost,v.other]}));
+    const st=statusTable({rows:m.before.rows,label:m.before.label},{rows:m.rows,label:m.label});
+    block(s,'Resumen por estatus',st.head,st.rows);
+    block(s,'MQLs por campaña (canalizaciones)',['Campaña','MQLs'],campaigns(m.rows).filter(c=>c.mql).sort((a,b)=>b.mql-a.mql).map(c=>[c.k,c.mql]));
+  }
+  if(parts.has('agents')){
+    s=sheet('Canalizadores',[38,16,12,10,18,44]);
+    block(s,'Quién canalizó · '+heading,['Agente','Canalizaciones','% del total','SQL','Importe SQL','Lo que más canaliza'],[...groupRowsBy(m.rows.filter(isMQL),agent)].map(([name,set])=>{const v=tally(set);return [name,v.mql,pct(v.mql,t.mql),v.sql,v.sum,countBy(set,campKey)[0][0]]}).sort((a,b)=>b[1]-a[1]));
+  }
+  if(parts.has('attr')){
+    s=sheet('Atribución',[44,10,16,10,30,12,16,10,10]);
+    const table=[...groupRowsBy(m.rows,campKey)].map(([k,set])=>({k,...tally(set)})).sort((a,b)=>b.mql-a.mql||b.n-a.n);
+    block(s,'Atribución por campaña · '+heading,['Campaña','Leads','Canalizaciones','% MQL','% de las canalizaciones','SQL','Importe SQL','Basura','% basura'],table.map(a=>[a.k,a.n,a.mql,pct(a.mql,a.n),pct(a.mql,t.mql),a.sql,a.sum,a.junk,pct(a.junk,a.n)]));
+    block(s,'Campañas que requieren revisión',['Campaña','Leads','Basura','% basura','Evidencia identificada','Atención'],reviewList(m.rows,minJunk(m.days/activeEnd)).map(c=>[c.k,c.n,c.junk,pct(c.junk,c.n),c.why,c.level]));
+    block(s,'Motivos de descartes basura',['Motivo','Descartados','% del total'],countBy(m.rows.filter(isJunk),r=>r.motivo_crm).map(([k,n])=>[k,n,pct(n,t.junk)]));
+  }
+  if(parts.has('compare')){
+    s=sheet('Comparativo',[34,...Array(15).fill(12)]);
+    const A=m.prev,B=m.cur,st=statusTable(A,B);
+    block(s,`Resumen general de leads · anterior ${A.label} · actual ${B.label}`,st.head,st.rows);
+    for(const c of (m.ch?[m.ch]:channelNames)){
+      const d=channelCompare(A,B,c),{a,b}=d.total;if(!a.n&&!b.n)continue;
+      const line=(name,u,v)=>[name,u,v,v-u,u?((v-u)*100/u).toFixed(1)+'%':'—'];
+      block(s,'Resultados generales '+c,['Indicador','Anterior ('+A.label+')','Actual ('+B.label+')','Variación','% variación'],[line('Total leads',a.n,b.n),line('Canalizaciones',a.mql,b.mql),line('Descartados',a.lost,b.lost),line('Leads en otras fases',a.other,b.other),['% MQL',pct(a.mql,a.n),pct(b.mql,b.n),arrowPP(a,b),'']]);
+      block(s,'Campañas '+c,['Campaña',...colNames.map(h=>h+' ant.'),...colNames.map(h=>h+' act.'),...colNames.map(h=>'Δ '+h)],[...d.list,d.total].map(compareCells));
+    }
+  }
+  if(parts.has('utm')&&utmBook.month===activeMonth){s=sheet('Descartes UTM',[34,56,14,12]);block(s,'Descartes basura por UTM · mes completo (del Excel cargado)',['Origen del candidato','UTM Campaign','UTM Source','Cantidad'],utmBook.rows)}
+  if(parts.has('leads')){
+    const keys=xBasic;
+    s=sheet('Leads',keys.map(k=>({nombre:36,correo:34,compania:36,campana:34,formulario_origen:40,origen:32}[k]||18)));
+    block(s,'Leads · '+heading,keys.map(k=>xLabels[k]||k),m.rows.map(r=>keys.map(k=>r[k]??'')));
+  }
+  return book;
+}
+async function reportDownload(){
+  const m=mrModel(),parts=new Set([...dialog.querySelectorAll('input[name="mrPart"]:checked')].map(i=>i.value)),name=xClean($('mrName').value);
+  if(!m.rows.length||!parts.size)return;
+  try{
+    toast('Preparando el reporte…');
+    const book=await reportBook(m,parts);
+    download(new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name+'.xlsx');
+    closeModal();toast('Reporte de Excel listo.');
+  }catch(err){console.error(err);toast('No se pudo crear el reporte.')}
+}
+/* ---- El mismo reporte en PowerPoint, con tablas editables ---- */
+/* Tabla que se reparte en las diapositivas que haga falta; el total va en la última */
+function dTable(deck,title,sub,head,rows,o={}){
+  const per=o.per||14,font=o.font||11,width=12.2,w=o.w||head.map((h,i)=>i?(width-4)/(head.length-1):4);
+  const scale=width/w.reduce((a,b)=>a+b,0),colW=w.map(x=>+(x*scale).toFixed(3)),text=o.text||[0];
+  const fit=(v,i)=>{const s=String(v??'—'),max=Math.max(6,Math.floor(colW[i]*72/(font*.56))-1);return s.length>max?s.slice(0,max-1)+'…':s};
+  const cell=(v,i,extra={})=>({text:fit(v,i),options:{align:text.includes(i)?'left':'right',...extra}});
+  const pages=Math.max(1,Math.ceil(rows.length/per));
+  for(let p=0;p<pages;p++){
+    const s=pSlide(deck,title+(pages>1?' ('+(p+1)+' de '+pages+')':''),sub);
+    const body=rows.slice(p*per,(p+1)*per).map((r,j)=>r.map((v,i)=>cell(v,i,{fill:{color:(p*per+j)%2?'FAFBFE':'FFFFFF'},...(o.mark?.(r)?{bold:true,fill:{color:'EAF1FF'}}:{})})));
+    const table=[head.map((h,i)=>cell(h,i,{bold:true,color:'FFFFFF',fill:{color:'2454B9'}})),...body];
+    if(o.foot&&p===pages-1)table.push(o.foot.map((v,i)=>cell(v,i,{bold:true,fill:{color:'E3ECFF'}})));
+    s.addTable(table,{x:0.55,y:1.45,w:width,colW,fontSize:font,color:P.ink,rowH:0.33,valign:'middle',margin:0.05,border:{type:'solid',color:P.line,pt:0.75}});
+    if(o.note)s.addText(o.note,{x:0.55,y:7.05,w:12.2,h:0.28,fontSize:10,color:P.soft,margin:0});
+  }
+}
+function dCards(s,items,y,h=1.45){
+  const gap=0.18,w=(12.2-gap*(items.length-1))/items.length;
+  items.forEach(([label,value,note,color],i)=>{
+    const x=0.55+i*(w+gap);
+    s.addShape('rect',{x,y,w,h,fill:{color:P.wash}});
+    s.addShape('rect',{x,y,w,h:0.06,fill:{color}});
+    s.addText(label,{x:x+0.14,y:y+0.17,w:w-0.24,h:0.3,fontSize:12,color:P.soft,margin:0});
+    s.addText(value,{x:x+0.14,y:y+0.52,w:w-0.24,h:0.5,fontSize:value.length>18?15:value.length>11?19:28,bold:true,color:P.ink,margin:0});
+    s.addText(note,{x:x+0.14,y:y+h-0.33,w:w-0.24,h:0.25,fontSize:10,color:P.soft,margin:0});
+  });
+}
+function dBullets(deck,title,sub,blocks){
+  const s=pSlide(deck,title,sub);
+  blocks.forEach(([name,items,wash],i)=>{
+    const x=0.55+i*6.19;
+    s.addShape('rect',{x,y:1.45,w:6.01,h:5.6,fill:{color:wash}});
+    s.addText(name,{x:x+0.2,y:1.62,w:5.6,h:0.35,fontSize:15,bold:true,color:P.ink,margin:0});
+    s.addText(items.length?items.map(t=>({text:t,options:{bullet:{indent:14},breakLine:true,paraSpaceAfter:9}})):'Sin observaciones para este periodo.',{x:x+0.2,y:2.1,w:5.65,h:4.8,fontSize:13,color:P.ink,valign:'top',margin:0,fit:'shrink'});
+  });
+}
+function reportDeck(m,parts){
+  const x=periodSummary(m),t=x.t,q=quality(m.rows);
+  const deck=new PptxGenJS();deck.layout='LAYOUT_WIDE';deck.author='Leadflow';deck.title=$('mrName').value;
+  const scope=[m.ch&&'Canal '+m.ch,sector,campaign,originFilter,formFilter,includeBlog?'':'Sin Blog',ruleLabels[ruleFilter]].filter(Boolean).join(' · ');
+  const sub=`${monthTitle} · ${m.name} · ${m.label}${scope?' · '+scope:''}`;
+  const cover=deck.addSlide();cover.background={color:'14213D'};
+  cover.addText('Reporte de leads',{x:0.9,y:1.9,w:11.5,h:0.8,fontSize:40,bold:true,color:'FFFFFF',margin:0});
+  cover.addText(monthTitle+' · '+m.name+' ('+m.label+')',{x:0.9,y:2.9,w:11.5,h:0.5,fontSize:22,color:'C9D6FF',margin:0});
+  cover.addText(x.lead+(scope?'\n'+scope:''),{x:0.9,y:4,w:11.3,h:1.2,fontSize:16,color:'FFFFFF',margin:0,valign:'top'});
+  cover.addText('Corte al '+cutFull+' · Uso interno',{x:0.9,y:6.3,w:11.5,h:0.35,fontSize:12,color:'C9D6FF',margin:0});
+
+  if(parts.has('summary')){
+    const opp=m.rows.filter(r=>converted(r.etapa)).length,active=m.rows.filter(r=>r.etapa===OPEN).length;
+    const why=countBy(m.rows.filter(r=>r.etapa===LOST),r=>r.nivel_descarte)[0];
+    let s=pSlide(deck,'Resumen',sub);
+    dCards(s,[['Total de leads',num(t.n),num(Math.round(t.n/m.days))+' por día en promedio','6844BB'],['Calificados (MQL)',num(t.mql),pct(t.mql,t.n)+' de los leads',P.blue],['Conquistas (SQL)',num(t.sql),pct(t.sql,t.n)+' de los leads',P.green],['MQL → SQL',pct(t.sql,t.mql),num(t.sql)+' de '+num(t.mql)+' calificados',P.blue]],1.45);
+    dCards(s,[['Con oportunidad',num(opp),pct(opp,t.n)+' de los leads','8E7CC3'],['Activas',num(active),'oportunidades abiertas',P.green],['Descartados',num(t.lost),pct(t.lost,t.n)+' de los leads','D9535F'],['Principal descarte',why?why[0]:'—',why?num(why[1])+' · '+pct(why[1],t.lost):'','D9535F']],3.08);
+    dCards(s,[['Importe SQL (MXN)',t.amounts?money(t.sum):'—',num(t.amounts)+' de '+num(t.sql)+' con importe',P.green],['Descartes basura',num(t.junk),pct(t.junk,t.n)+' de los leads','D9535F'],['Correos repetidos',num(q.dupEmails),num(q.dupRows)+' registros afectados','D07A1F'],['Conquistas sin importe',num(q.noAmount),'de '+num(q.sql)+' conquistas','D07A1F']],4.71);
+    s.addText('Correos repetidos: aparecen en más de un registro de todo el panel. Las conquistas de leads recientes todavía pueden subir.',{x:0.55,y:6.5,w:12.2,h:0.3,fontSize:10,color:P.soft,margin:0});
+
+    const signed=(a,b)=>typeof a==='number'&&typeof b==='number'?(a-b>0?'+':'')+(a-b).toLocaleString('es-MX',{maximumFractionDigits:2}):'—';
+    const show=(v,label)=>v===''?'—':typeof v==='number'?(label.startsWith('Importe')?money(v):num(v)):v;
+    dTable(deck,'Comparativo de indicadores',sub,['Indicador','Actual ('+m.label+')','Anterior ('+(m.before.label||'sin datos')+')','Diferencia'],x.kpis.map(([k,a,b])=>[k,show(a,k),show(b,k),k==='% MQL'&&b!==''?signed(100*t.mql/t.n,100*tally(m.before.rows).mql/m.before.rows.length)+' pts':signed(a,b)]),{w:[4.4,2.6,2.6,2.6]});
+    dBullets(deck,'Qué pasó y qué atender',sub,[['Qué pasó',x.facts,P.wash],['Qué atender',x.todo,'FFF8E8']]);
+
+    /* Semana por semana: todas hasta la última elegida, con la selección resaltada */
+    const scopeRows=monthScope(m.ch).filter(r=>r.mes_etiqueta===activeMonth);
+    const list=weeks.slice(0,m.b+1).map((w,i)=>({w,i,v:tally(scopeRows.filter(r=>dayOf(r)>=w.start&&dayOf(r)<=w.end))}));
+    const names=new Set(m.sel.map(w=>'Semana '+w.n)),partSel=m.a>0;
+    dTable(deck,'Semana por semana',sub,['Semana','Fechas','Leads por día','Leads','MQL','% MQL','SQL','Descartados','Otras fases'],
+      list.map(({w,v})=>['Semana '+w.n,w.label+(w.cut?' (en curso)':''),one(v.n/w.days),num(v.n),num(v.mql),pct(v.mql,v.n),num(v.sql),num(v.lost),num(v.other)]),
+      {w:[1.6,2.2,1.4,1.1,1,1,0.9,1.4,1.4],text:[0,1],mark:partSel?r=>names.has(r[0]):null,
+       foot:partSel?null:['Total','',one(t.n/m.days),num(t.n),num(t.mql),pct(t.mql,t.n),num(t.sql),num(t.lost),num(t.other)],note:partSel?'En azul, el periodo de este reporte.':''});
+    const labels=list.map(({w})=>'S'+w.n+' · '+w.label),c=pSlide(deck,'Tendencia semanal',sub);
+    c.addText('Leads por semana',{x:0.55,y:1.45,w:6,h:0.3,fontSize:13,bold:true,color:P.ink,margin:0});
+    pColumns(deck,c,[{name:'Leads',labels,values:list.map(e=>e.v.n)}],{x:0.4,y:1.85,w:6.2,h:5.2});
+    c.addText('MQL y SQL por semana',{x:6.85,y:1.45,w:6,h:0.3,fontSize:13,bold:true,color:P.ink,margin:0});
+    pColumns(deck,c,[{name:'MQL',labels,values:list.map(e=>e.v.mql)},{name:'SQL',labels,values:list.map(e=>e.v.sql)}],{x:6.7,y:1.85,w:6.2,h:5.2},{chartColors:[P.blue,P.green],showLegend:true,legendPos:'b'});
+
+    const areas=areaData(m.rows,'n'),cl=m.ch?[m.ch]:channelNames;
+    const areaRow=g=>[areaTitle(g.name),...(m.ch?[]:cl.map(c=>num(g.byChannel[c].n))),num(g.counts.n),pct(g.counts.n,t.n),num(g.counts.mql),pct(g.counts.mql,g.counts.n),num(g.counts.sql)];
+    dTable(deck,'Resultados por '+(inRenewals()?'campaña':'área'),sub,[summaryLabel(),...(m.ch?[]:cl),'Leads','% del total','MQL','% MQL','SQL'],areas.all.map(areaRow),
+      {per:15,w:[3.2,...(m.ch?[]:cl.map(c=>c===renewSection?1.5:0.9)),1,1.1,0.9,0.9,0.8],foot:['Total',...areaRow(areas.total).slice(1)]});
+
+    const st=statusTable({rows:m.before.rows,label:m.before.label},{rows:m.rows,label:m.label}),diff=r=>[r[0],num(r[1]),num(r[2]),arrow(r[3])];
+    dTable(deck,'Resumen por estatus',sub,st.head,st.rows.slice(0,-1).map(diff),{w:[4.4,2.6,2.6,2.6],foot:diff(st.rows.at(-1))});
+  }
+  if(parts.has('agents')){
+    const list=[...groupRowsBy(m.rows.filter(isMQL),agent)].map(([name,set])=>({name,set,...tally(set)})).sort((a,b)=>b.mql-a.mql||b.sql-a.sql);
+    if(list.length)dTable(deck,'Quién está canalizando',sub,['Agente','Canalizaciones','% del total','SQL','Importe SQL','Lo que más canaliza'],
+      list.map(a=>[a.name,num(a.mql),pct(a.mql,t.mql),num(a.sql),a.amounts?money(a.sum):'—',countBy(a.set,campKey)[0][0]]),
+      {w:[3.3,1.5,1.2,0.8,1.8,3.6],text:[0,5],foot:['Total',num(t.mql),'100%',num(t.sql),t.amounts?money(t.sum):'—','']});
+  }
+  if(parts.has('attr')){
+    const all=[...groupRowsBy(m.rows,campKey)].map(([k,set])=>({k,set,...tally(set)})).sort((a,b)=>b.mql-a.mql||b.n-a.n);
+    const line=(name,v)=>[name,num(v.n),num(v.mql),pct(v.mql,v.n),num(v.sql),v.amounts?money(v.sum):'—',num(v.junk),pct(v.junk,v.n)];
+    const rest=all.slice(14),body=all.slice(0,14).map(a=>line(a.k,a));
+    if(rest.length)body.push(line('Otras '+rest.length+' campañas',tally(rest.flatMap(a=>a.set))));
+    dTable(deck,'Atribución por campaña',sub,['Campaña','Leads','MQL','% MQL','SQL','Importe SQL','Basura','% basura'],body,{w:[4.2,1,1,1.1,0.9,1.8,1,1.1],per:15,foot:line('Total',t)});
+    const review=reviewList(m.rows,minJunk(m.days/activeEnd));
+    if(review.length)dTable(deck,'Campañas que requieren revisión',sub,['Campaña','Leads','Basura','% basura','Evidencia identificada','Atención'],
+      review.map(c=>[c.k,num(c.n),num(c.junk),pct(c.junk,c.n),c.why,c.level]),{w:[3.4,0.9,0.9,1,4.8,1.1],text:[0,4,5],note:'Alto: 40% o más de sus leads es basura · Medio: 20% o más'});
+    const motives=countBy(m.rows.filter(isJunk),r=>r.motivo_crm);
+    if(motives.length)dTable(deck,'Motivos de descartes basura',sub,['Motivo de descarte','Descartados','% del total'],motives.map(([k,n])=>[k,num(n),pct(n,t.junk)]),{w:[7,2.6,2.6],foot:['Total',num(t.junk),'100%']});
+  }
+  if(parts.has('compare')){
+    const A=m.prev,B=m.cur,period=`Anterior: ${A.label} · Actual: ${B.label}${scope?' · '+scope:''}`;
+    for(const c of (m.ch?[m.ch]:channelNames)){
+      const d=channelCompare(A,B,c);if(!d.total.a.n&&!d.total.b.n)continue;
+      const line=(name,{a,b})=>[name,num(a.n),num(b.n),arrow(b.n-a.n),num(a.mql),num(b.mql),arrow(b.mql-a.mql),pct(a.mql,a.n),pct(b.mql,b.n)];
+      const rest=d.list.slice(14),body=d.list.slice(0,14).map(l=>line(l.name,l));
+      if(rest.length){const sum=k=>rest.reduce((r,l)=>({n:r.n+l[k].n,mql:r.mql+l[k].mql}),{n:0,mql:0});body.push(line('Otras '+rest.length+' campañas',{a:sum('a'),b:sum('b')}))}
+      dTable(deck,'Comparativo · '+channelTitle[c],period,['Campaña','Leads ant.','Leads act.','Δ Leads','MQL ant.','MQL act.','Δ MQL','% MQL ant.','% MQL act.'],body,{w:[4,1,1,1,1,1,1,1.1,1.1],per:15,foot:line('Total',d.total)});
+    }
+  }
+  if(parts.has('utm')&&utmBook.month===activeMonth){
+    const rows=[...utmBook.rows].sort((a,b)=>b[3]-a[3]),total=rows.reduce((n,r)=>n+r[3],0);
+    dTable(deck,'Descartes basura por UTM',monthTitle+' · mes completo (del Excel cargado, no cambia con los filtros)',['Origen del candidato','UTM Campaign','UTM Source','Cantidad','% del total'],
+      rows.slice(0,14).map(r=>[r[0],r[1],r[2],num(r[3]),pct(r[3],total)]),{w:[3,5,2,1.1,1.1],text:[0,1,2],note:rows.length>14?'Se muestran los 14 renglones con más casos de '+num(rows.length)+'. El detalle completo va en Excel.':''});
+  }
+  return deck;
+}
+async function reportSlides(){
+  const m=mrModel(),parts=new Set([...dialog.querySelectorAll('input[name="mrPart"]:checked')].map(i=>i.value)),name=xClean($('mrName').value);
+  if(!m.rows.length||![...parts].some(p=>p!=='leads'))return;
+  try{
+    toast('Preparando la presentación…');
+    const bytes=await reportDeck(m,parts).write({outputType:'arraybuffer'});
+    download(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}),name+'.pptx');
+    closeModal();toast('Presentación lista.');
+  }catch(err){console.error(err);toast('No se pudo crear la presentación.')}
+}
+dialog.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='mrGo')return reportDownload();
+  if(b.id==='mrPpt')return reportSlides();
+  if(b.dataset.mrpick!=null){const all=b.dataset.mrpick==='all';$('mrFrom').value=all?'0':b.dataset.mrpick;$('mrTo').value=all?String(weeks.length-1):b.dataset.mrpick;mrRefresh()}
+});
+dialog.addEventListener('input',e=>{if($('mrName')&&e.target.id==='mrName')mrNameEdited=true});
+dialog.addEventListener('change',e=>{
+  if(!$('mrFrom')||e.target.id==='mrName')return;
+  if(+$('mrFrom').value>+$('mrTo').value)$(e.target.id==='mrFrom'?'mrTo':'mrFrom').value=e.target.value;
+  mrRefresh();
+});
+
 const operations={
-  copySummary,monthXLSX,utmUpload,
+  copySummary,monthReport:()=>openReport('all','xlsx'),monthPpt:()=>openReport('all','pptx'),utmUpload,
  clear:()=>{resetFilters();render()},close:closeModal,help,sourceFilter,
  exports:()=>menus('exports'),cols:()=>menus('cols'),
  csv:()=>exportRows(filtered,'csv',periodCode()),xlsx:()=>exportRows(filtered,'xlsx',periodCode()),
@@ -2971,6 +3273,7 @@ document.addEventListener('click',e=>{
  if(handleDetail(d,b))return;
  
  if(d.mj!=null)return openPath(d.mj);
+  if(d.mr!=null)return openReport(+d.mr);
   if(d.mtab)return setMonthTab(d.mtab);
   if(d.month)return selectMonth(d.month);
  if(d.monthfile)return exportRows(filtered.filter(r=>r.mes_etiqueta===d.monthfile),d.kind,d.monthfile);
